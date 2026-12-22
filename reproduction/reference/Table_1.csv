@@ -1,0 +1,4 @@
+Dataset,Number of Classes,Training,Validation,Testing
+CIFAR-10,10,"45,000","5,000","10,000"
+CIFAR-100,100,"45,000","5,000","10,000"
+SVHN (selected subset),10,"45,000","5,000","10,000"

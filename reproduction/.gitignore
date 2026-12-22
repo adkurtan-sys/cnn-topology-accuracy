@@ -1,0 +1,15 @@
+/generated/
+/group_holdout/results/
+/ranking/generated/
+/regression/generated/
+.Rhistory
+.RData
+.Rproj.user/
+.Renviron
+/local-runtime.dcf
+__pycache__/
+*.py[cod]
+.venv/
+debug.log
+.DS_Store
+Thumbs.db

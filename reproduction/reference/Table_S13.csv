@@ -1,0 +1,10 @@
+Layer,Dataset,Random forest with topological metrics,Random forest with GRAF features,Difference
+Conv1,CIFAR-10,0.898,0.915,0.017
+,CIFAR-100,0.780,0.806,0.026
+,SVHN,0.898,0.891,−0.007
+Conv2,CIFAR-10,1.306,1.965,0.659
+,CIFAR-100,0.907,1.488,0.581
+,SVHN,1.062,1.901,0.839
+Conv3,CIFAR-10,1.537,2.336,0.800
+,CIFAR-100,1.260,1.849,0.589
+,SVHN,1.893,1.863,−0.030

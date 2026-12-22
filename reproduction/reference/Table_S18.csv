@@ -1,0 +1,7 @@
+Measure,CIFAR-10,CIFAR-100,SVHN
+Mean test accuracy (%),75.872,45.935,89.676
+Minimum mean test accuracy (%),68.770,40.030,80.062
+Maximum mean test accuracy (%),79.140,48.378,92.860
+SD of mean accuracy across architectures,2.091,1.567,2.213
+Mean within-architecture SD of accuracy,0.735,0.886,0.601
+RMS of the standard errors of the five-run means,0.358,0.422,0.313

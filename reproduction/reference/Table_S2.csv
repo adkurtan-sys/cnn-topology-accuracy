@@ -1,0 +1,5 @@
+Setting,Value
+Initializations,"Seeds 11, 22, and 33."
+Sampling,"For each dataset, 384 distinct images were sampled from the original training set using numpy.random.default_rng with a seed of 20261116."
+Mini-batches,"Three nonoverlapping mini-batches of 128 images each, one per initialization. For each dataset and seed, all architectures received the same input."
+Preprocessing,The 32 × 32 RGB images were converted to float32 and scaled by dividing pixel values by 255. SNIP and GraSP also used the class labels.

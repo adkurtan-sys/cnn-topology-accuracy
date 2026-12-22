@@ -1,0 +1,26 @@
+object,title
+Table_1,"Number of classes and image splits for CNN training, validation, and testing."
+Table_2,"RMSE and R² of predictive models on the CIFAR-10, CIFAR-100, and SVHN datasets."
+Table_3,"Mean RMSE for different training sample sizes on the CIFAR-10, CIFAR-100, and SVHN datasets."
+Table_4,"RMSE when holding out architectures with four groups in Conv1, Conv2, or Conv3 for CIFAR-10, CIFAR-100, and SVHN."
+Table_5,Spearman’s rank correlations for predictive models and direct ranking indicators on 54 held-out architectures.
+Table_S1,Distribution of kernel sizes and group counts across the 54 held-out architectures.
+Table_S2,Inputs used to compute ZCP scores.
+Table_S3,Topological coefficients in the standalone and combined models.
+Table_S3_continued,Topological coefficients in the standalone and combined models.
+Table_S4,RMSE after sequential addition of topological metrics.
+Table_S5,Outer-loop RMSE over 20 repetitions of nested cross-validation.
+Table_S6,Spearman’s ρ after transferring the model coefficients from CIFAR-100.
+Table_S7,RMSE differences across training sample sizes.
+Table_S7_continued,RMSE differences across training sample sizes.
+Table_S8,RMSE differences for layer-specific holdout splits.
+Table_S9,Paired RMSE differences between GRAF and the topology-only model.
+Table_S10,RMSE comparison across training sample sizes.
+Table_S11,Spearman’s ρ and Kendall’s τb for the rankings of the 54 held-out architectures.
+Table_S12,Differences in Spearman’s ρ between the topology-only model and individual ZCPs.
+Table_S13,RMSE of the two random forests on the layer-specific holdout splits.
+Table_S14,RMSE of the regression models on the 64/152 split.
+Table_S15,Point estimates and individual 95% confidence intervals.
+Table_S16,Top-five overlap and accuracy gap for the best selected candidate.
+Table_S17,RMSE in repeated cross-validation and on the held-out set.
+Table_S18,Descriptive statistics of test accuracy for the 216 architectures.

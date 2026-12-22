@@ -1,0 +1,13 @@
+Dataset,Predictor,Estimate (β),Standard error,95% CI
+CIFAR-10,Intercept,72.008,2.182,[67.700 to 76.317]
+,Centered log₁₀ of average degree,9.191,0.323,[8.552 to 9.829]
+,Normalized degree entropy,4.572,2.911,[−1.178 to 10.322]
+,Degree assortativity,−1.814,0.224,[−2.256 to −1.372]
+CIFAR-100,Intercept,54.655,1.819,[51.063 to 58.248]
+,Centered log₁₀ of average degree,6.864,0.270,[6.332 to 7.396]
+,Normalized degree entropy,−12.123,2.427,[−16.917 to −7.329]
+,Degree assortativity,−1.138,0.187,[−1.506 to −0.769]
+SVHN,Intercept,88.363,2.829,[82.776 to 93.950]
+,Centered log₁₀ of average degree,9.140,0.419,[8.312 to 9.968]
+,Normalized degree entropy,1.368,3.775,[−6.087 to 8.824]
+,Degree assortativity,−1.158,0.290,[−1.731 to −0.585]

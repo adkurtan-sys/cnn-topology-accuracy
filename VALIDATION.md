@@ -1,8 +1,33 @@
-# Packaging validation
+# Validation record
 
-Checked on 25 October 2026. This records packaging checks, not a new CNN study.
+## Revised manuscript
 
-## Passed
+The [table scripts](reproduction/README.md) were run on Windows with R 4.3.1
+and again from a clean extracted package with R 4.5.1. The supplementary runs
+used Python 3.12, NumPy 2.3.5 and Node.js 24.19.0.
+
+- The 5 main and 18 supplementary tables matched the English documents.
+  This check covered captions, headers and 993 body cells, including row labels
+  and both continued parts. Multi-level headers were flattened and line endings
+  normalized for the comparison.
+- All 27 Spearman entries in Table 5 matched the corresponding values in Table S11.
+  The reference ranks use integer counts of correct predictions across five runs
+  to preserve ties.
+- The full regression checks covered 3,474 numerical values and 300 outer-fold
+  selections. The two R versions produced the same formatted tables.
+- The optional NASGraph computation checked 648 initialized graphs. GRAF smoke
+  runs checked 12 standard fits and 15 ranking fits. The four-group refit
+  verified predictions for all 1,104 architecture, split and dataset combinations.
+- The table runs used the supplied CNN training measurements, scores and forest
+  predictions. The checks did not retrain CNNs or repeat every random-forest fit.
+
+## Earlier package checked on 25 October 2026
+
+The following historical record refers to the [Excel analysis](analysis/README.md).
+Its model specification and table numbers belong to the earlier manuscript.
+
+### Passed
+
 
 - Eight offline Python tests (`python -m unittest discover -s tests -v`).
 - AST comparison confirmed 18 core model-building, seed, splitting, selection,
@@ -21,7 +46,7 @@ Checked on 25 October 2026. This records packaging checks, not a new CNN study.
 - Aggregation of synthetic 1080-run data, and rejection of missing, duplicated
   and non-finite runs. Synthetic test records are never published as results.
 - Complete R analysis executed, including the new 20x5 CV confirmation on all
-  three datasets. Holdout R2, Spearman and RMSE match the manuscript:
+  three datasets. Holdout R2, Spearman and RMSE match the earlier manuscript.
 
 | Dataset | R2 | Spearman | RMSE (percentage points) |
 | --- | ---: | ---: | ---: |
@@ -29,16 +54,16 @@ Checked on 25 October 2026. This records packaging checks, not a new CNN study.
 | CIFAR-10 | 0.8772573 | 0.9278826 | 0.7255760 |
 | SVHN | 0.8538773 | 0.9104250 | 0.8526808 |
 
-The manuscript's rounded CIFAR-100 coefficients and HC3 intervals also match.
+The earlier manuscript's rounded CIFAR-100 coefficients and HC3 intervals also match.
 Generated R outputs are excluded from the publication copy as requested.
 The input-file hashes are recorded in `source_manifest.csv`.
 
-## Check environment (not the historical training environment)
+### Check environment (not the historical training environment)
 
 - Windows x64; Python 3.12.14; NumPy 2.3.5; pandas 3.0.1; openpyxl 3.1.5.
 - R 4.3.1; readxl 1.4.2; lmtest 0.9-40; sandwich 3.1-3.
 
-## Not verified here
+### Not verified here
 
 - No real image download, full dataset load, GPU training, actual graph mapping
   or new timing run. TensorFlow, NetworKit and SciPy were unavailable locally.
@@ -52,7 +77,7 @@ The input-file hashes are recorded in `source_manifest.csv`.
 - Original full exploratory model-selection history and historical CV folds
   are not reproduced by the R script's explicitly labeled new CV check.
 
-## Changes from the supplied scripts
+### Changes from the supplied scripts
 
 - Configurable input/output paths in training scripts; no hard-coded storage
   requirement and no deletion/replacement of the user's Keras cache.

@@ -1,0 +1,17 @@
+{
+  "version": "v1-b128-s3-glorot-same-T1",
+  "torch": "2.15.0+cpu",
+  "numpy": "2.3.5",
+  "batch": 128,
+  "seeds": [
+    11,
+    22,
+    33
+  ],
+  "threads": 4,
+  "image_source": "Existing naswot_inputs/*.parquet, official training splits only",
+  "sampling": "Same 384 train rows per dataset as previous NASWOT; batches shared across architectures",
+  "svhn_note": "Scores sample official full 73257 train split, not the prior 50000-image subset",
+  "implementation": "PyTorch reimplementation; Keras Glorot distribution, not TensorFlow bitwise RNG",
+  "elapsed_seconds": 1151.1213675998151
+}

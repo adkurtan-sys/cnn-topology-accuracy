@@ -1,0 +1,34 @@
+{
+  "n_train": 30,
+  "n_holdout": 54,
+  "repetitions": 100,
+  "cnn_seeds": [
+    11,
+    22,
+    33,
+    44,
+    55
+  ],
+  "forest_params": {
+    "bootstrap": true,
+    "ccp_alpha": 0.0,
+    "criterion": "squared_error",
+    "max_depth": null,
+    "max_features": 128,
+    "max_leaf_nodes": null,
+    "max_samples": null,
+    "min_impurity_decrease": 0.0,
+    "min_samples_leaf": 1,
+    "min_samples_split": 2,
+    "min_weight_fraction_leaf": 0.0,
+    "monotonic_cst": null,
+    "n_estimators": 100,
+    "n_jobs": 1,
+    "oob_score": false,
+    "random_state": 20261209,
+    "verbose": 0,
+    "warm_start": false
+  },
+  "training_accuracy": "single recorded CNN result per architecture",
+  "reference_accuracy": "mean of five recorded CNN results per architecture"
+}

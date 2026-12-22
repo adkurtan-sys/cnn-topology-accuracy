@@ -1,5 +1,6 @@
 """Offline package checks: no TensorFlow, GPU training or dataset downloads."""
 import ast
+import csv
 import importlib.util
 from pathlib import Path
 import subprocess
@@ -28,6 +29,8 @@ class PackageTests(unittest.TestCase):
 
     def test_syntax(self):
         for path in ROOT.rglob("*.py"):
+            if ".venv" in path.parts:
+                continue
             ast.parse(path.read_text(encoding="utf-8-sig"), filename=str(path))
 
     def test_all_architectures_and_graph_counts(self):
@@ -47,6 +50,8 @@ class PackageTests(unittest.TestCase):
 
     def test_excel_inputs_and_shared_partition(self):
         common_ids = None
+        current = pd.read_csv(ROOT / "reproduction" / "data" / "architecture_features.csv")
+        self.assertEqual(len(current), 648)
         predictors = ["avg_degree", "normalized_degree_entropy", "assortativity_coefficient"]
         for dataset in merge_runs.TABLES:
             ref = merge_runs.reference_table(dataset)
@@ -55,10 +60,43 @@ class PackageTests(unittest.TestCase):
             if common_ids is None:
                 common_ids = ids
             self.assertEqual(ids, common_ids)
+            study = current.loc[current.dataset.eq(dataset)].set_index("architecture_id")
+            self.assertEqual(len(study), 216)
+            self.assertTrue(study.index.is_unique)
+            self.assertEqual(set(study.index[study.split.eq("holdout")]), ids)
+            self.assertEqual(study.split.eq("development").sum(), 162)
+            np.testing.assert_allclose(study.loc[ref.architecture_id, predictors],
+                                       ref[predictors], rtol=1e-9, atol=1e-12)
             joined = ref.merge(self.metrics, on="architecture_id", suffixes=("_excel", "_csv"))
             self.assertEqual(len(joined), 216)
             for col in predictors:
                 np.testing.assert_allclose(joined[col + "_excel"], joined[col + "_csv"], rtol=1e-9, atol=1e-12)
+
+    def test_revised_table_index_and_rankings(self):
+        folder = ROOT / "reproduction" / "reference"
+        index = (folder / "README.md").read_text(encoding="utf-8")
+        with (folder / "captions.csv").open(encoding="utf-8", newline="") as stream:
+            captions = list(csv.DictReader(stream))
+        expected = {f"Table_{i}" for i in range(1, 6)} | {f"Table_S{i}" for i in range(1, 19)}
+        expected.update({"Table_S3_continued", "Table_S7_continued"})
+        self.assertCountEqual([row["object"] for row in captions], expected)
+        for row in captions:
+            name = row["object"] + ".csv"
+            self.assertTrue((folder / name).is_file())
+            self.assertIn(f"]({name})", index)
+            self.assertIn(row["title"], index)
+        with (folder / "Table_5.csv").open(encoding="utf-8", newline="") as stream:
+            main = list(csv.reader(stream))
+        with (folder / "Table_S11.csv").open(encoding="utf-8", newline="") as stream:
+            supplement = list(csv.reader(stream))
+        self.assertEqual(main[0][1:], ["CIFAR-10", "CIFAR-100", "SVHN"])
+        self.assertEqual(main[0][1:], supplement[0][1:])
+        self.assertEqual(len(main), 10)
+        for row in supplement[1:]:
+            self.assertEqual(len(row), 4)
+            self.assertTrue(all(" / " in cell for cell in row[1:]))
+        self.assertEqual(main[1:], [[row[0]] + [cell.split(" / ")[0] for cell in row[1:]]
+                                   for row in supplement[1:]])
 
     def test_cli_preparation_and_help(self):
         for script, dataset in (("train_cifar100_pilot18.py", "cifar100"),
