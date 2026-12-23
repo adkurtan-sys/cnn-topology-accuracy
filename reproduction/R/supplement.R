@@ -64,27 +64,33 @@ blocks <- function(values, make_block) {
   }))
 }
 
-degree_term <- "Centered log\u2081\u2080 of average degree"
-terms_topology <- c(log_degree = degree_term, entropy = "Normalized degree entropy",
+terms_topology <- c(log_degree = "Centered log\u2081\u2080 of average degree",
+                    log_degree_squared = "Squared centered log\u2081\u2080 of average degree",
+                    entropy = "Normalized degree entropy",
                     assortativity = "Degree assortativity")
 
 coefficient_tables <- function(root) {
   coefs <- read_input(root, "generated/regression/coefficients_162.csv")
-  # The Holm family contains all three metrics in six models across three datasets.
+  # The same four terms in six regressions on each of the three datasets.
   family <- coefs$term %in% names(terms_topology)
-  stopifnot(sum(family) == 54L)
+  stopifnot(sum(family) == 72L)
   coefs$holm <- NA_real_
   coefs$holm[family] <- p.adjust(coefs$p_value[family], method = "holm")
   stopifnot(all(abs(coefs$holm[family] - coefs$p_holm_topology_family[family]) < 1e-12))
+  p_cell <- function(p) {
+    if (is.na(p)) "\u2014" else if (p < 0.001) "<0.001" else fmt_number(p)
+  }
   terms <- c(intercept = "Intercept", terms_topology)
   standalone <- blocks(names(dataset_labels), function(ds) {
     rows <- coefs[coefs$dataset == ds & coefs$model == "topology_three", ]
-    stopifnot(nrow(rows) == 4L, setequal(rows$term, names(terms)))
+    stopifnot(nrow(rows) == 5L, setequal(rows$term, names(terms)))
     rows <- rows[match(names(terms), rows$term), ]
     data.frame(Dataset = dataset_labels[[ds]], Predictor = unname(terms),
                "Estimate (\u03b2)" = fmt_number(rows$estimate),
                "Standard error" = fmt_number(rows$std_error),
-               "95% CI" = fmt_interval(rows$ci_low, rows$ci_high), check.names = FALSE)
+               "95% CI" = fmt_interval(rows$ci_low, rows$ci_high),
+               p = vapply(rows$p_value, p_cell, character(1L)),
+               "Holm p" = vapply(rows$holm, p_cell, character(1L)), check.names = FALSE)
   })
   p_text <- function(label, p) {
     if (p < 0.001) paste(label, "< 0.001") else paste(label, "=", fmt_number(p))
@@ -95,10 +101,8 @@ coefficient_tables <- function(root) {
     for (term in names(terms_topology)) {
       result[[terms_topology[[term]]]] <- vapply(names(combined_models), function(key) {
         r <- one_row(coefs, dataset = ds, model = key, term = term)
-        digits <- if (round(r$estimate, 2) == 0) 3L else 2L
-        paste0(fmt_number(r$estimate, digits), " (", fmt_number(r$ci_low, 2L), " to ",
-               fmt_number(r$ci_high, 2L), ")\n", p_text("p", r$p_value), "  \u00b7  ",
-               p_text("p\u2095", r$holm))
+        paste0(fmt_number(r$estimate, 2L), "\n", fmt_interval(r$ci_low, r$ci_high, 2L),
+               "\n", p_text("p", r$p_value), " \u00b7 ", p_text("p\u2095", r$holm))
       }, character(1L), USE.NAMES = FALSE)
     }
     result
@@ -189,10 +193,13 @@ build_supplement <- function(root) {
   s1 <- balance[c("layer", "kernel3", "kernel5", "group1", "group2", "group4")]
   names(s1) <- c("Layer", "3 \u00d7 3 kernel", "5 \u00d7 5 kernel", "1 group", "2 groups", "4 groups")
   ablation <- read_input(root, "generated/regression/ablation.csv")
-  steps <- c(degree_only = degree_term, degree_entropy = "+ Normalized degree entropy",
-             topology_three = "+ Degree assortativity")
-  s4 <- by_dataset(steps, "Cumulative model specification", function(ds, key) {
-    fmt_number(one_row(ablation, dataset = ds, model = key)$rmse_pp)
+  steps <- c(degree_only = "x", degree_quadratic = "x + x\u00b2",
+             degree_quadratic_entropy = "x + x\u00b2 + Hnorm",
+             topology_three = "x + x\u00b2 + Hnorm + r")
+  s4 <- by_dataset(steps, "Model terms", function(ds, key) {
+    r <- one_row(ablation, dataset = ds, model = key)
+    paste0(fmt_number(r$cv_rmse_pp_mean), " \u00b1 ", fmt_number(r$cv_rmse_pp_sd),
+           "\n", fmt_number(r$rmse_pp))
   })
 
   nested <- read_input(root, "generated/regression/nested_cv_current.csv")

@@ -98,6 +98,32 @@ class PackageTests(unittest.TestCase):
         self.assertEqual(main[1:], [[row[0]] + [cell.split(" / ")[0] for cell in row[1:]]
                                    for row in supplement[1:]])
 
+    def test_revised_regression_tables(self):
+        reference = ROOT / "reproduction" / "reference"
+
+        def table(name):
+            with (reference / f"Table_{name}.csv").open(encoding="utf-8-sig", newline="") as stream:
+                return list(csv.reader(stream))[1:]
+
+        def value(cell):
+            return float(cell.replace("−", "-"))
+
+        main, small, group = table("2"), table("3"), table("4")
+        for row, cv in zip(main, table("S17")):
+            self.assertEqual(row[0], cv[0])
+            self.assertEqual(row[1::2], [entry.splitlines()[-1] for entry in cv[1:]])
+        self.assertEqual(main[0][1::2], [v.splitlines()[-1] for v in table("S4")[-1][1:]])
+        # Baseline and augmented models alternate after the standalone regression.
+        reductions = sum(value(small[i][j]) > value(small[i+1][j])
+                         for i in (1, 3, 5, 7, 9) for j in (1, 4, 7))
+        self.assertEqual(reductions, 12)
+        for i in (1, 3, 5):
+            for j in range(1, 10):
+                self.assertGreater(value(group[i][j]), value(group[i+1][j]))
+        intervals = [v.splitlines()[-1] for row in table("S8") for v in row[2:]]
+        self.assertEqual(len(intervals), 27)
+        self.assertEqual(sum(value(v[1:].split()[0]) > 0 for v in intervals), 20)
+
     def test_cli_preparation_and_help(self):
         for script, dataset in (("train_cifar100_pilot18.py", "cifar100"),
                                 ("train_cifar10_full216.py", "cifar10"),

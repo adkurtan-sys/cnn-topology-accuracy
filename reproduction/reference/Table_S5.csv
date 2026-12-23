@@ -1,4 +1,4 @@
 Model,CIFAR-10,CIFAR-100,SVHN
-Topology only,0.863 ± 0.014,0.719 ± 0.010,1.122 ± 0.019
+Topology only,0.731 ± 0.010,0.594 ± 0.008,0.899 ± 0.013
 Selected architectural model,0.548 ± 0.017,0.506 ± 0.010,0.553 ± 0.016
-Selected architectural model + topology,0.503 ± 0.014,0.478 ± 0.010,0.549 ± 0.018
+Selected architectural model + topology,0.506 ± 0.013,0.480 ± 0.011,0.552 ± 0.018

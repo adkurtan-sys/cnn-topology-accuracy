@@ -33,7 +33,18 @@ def verify(folder):
     selections = read(folder / 'nested_cv_selections.csv')
     if len(selections) != 300 or {row['selected_model'] for row in selections} != {'broad_architecture'}:
         raise ValueError('Unexpected architecture selections in nested CV')
-    print(f'Verified {len(reference)} numerical values plus 300 nested architecture selections.')
+    keys = {(ds, rep, fold) for ds in ('cifar10', 'cifar100', 'svhn')
+            for rep in range(1, 21) for fold in range(1, 6)}
+    observed = {(r['dataset'], int(r['outer_repetition']), int(r['outer_fold'])) for r in selections}
+    if observed != keys:
+        raise ValueError('Unexpected outer cross-validation folds')
+    coefficients = read(folder / 'coefficients_162.csv')
+    terms = {'log_degree', 'log_degree_squared', 'entropy', 'assortativity'}
+    family = [r for r in coefficients if r['term'] in terms]
+    if len(family) != 72 or any(not r['p_holm_topology_family'] for r in family):
+        raise ValueError('Expected 72 Holm-adjusted tests of topological terms')
+    print(f'Verified {len(reference)} numerical values, 300 nested architectural selections '
+          'and 72 topological coefficients.')
 
 
 if __name__ == '__main__':

@@ -26,7 +26,9 @@ name_key <- function(x, cols) do.call(paste, c(x[cols], sep = "|"))
 design <- function(d, train) {
   log_params <- log10(d$params) - mean(log10(d$params[train]))
   log_macs <- log10(d$macs_backbone) - mean(log10(d$macs_backbone[train]))
-  top <- cbind(log_degree = log10(d$avg_degree) - mean(log10(d$avg_degree[train])),
+  # All topology regressions use the same four terms from three graph metrics.
+  x <- log10(d$avg_degree) - mean(log10(d$avg_degree[train]))
+  top <- cbind(log_degree = x, log_degree_squared = x^2,
                entropy = d$normalized_degree_entropy, assortativity = d$assortativity_coefficient)
   counts <- cbind(n_group2 = rowSums(d[group_columns] == 2), n_group4 = rowSums(d[group_columns] == 4),
                   n_kernel5 = rowSums(d[paste0("kernel", 1:3)] == 5))
@@ -153,7 +155,9 @@ s13$graf_minus_topology_rmse_pp <- s13$graf_rf_rmse_pp - s13$topology_rf_rmse_pp
 s14 <- point_rows[point_rows$layer == "Conv1-3" & point_rows$model %in% c("parameters", "parameters_topology", "macs", "macs_topology"), ]
 s14$layer <- NULL
 stopifnot(nrow(table4) == 72L,
-          sum(s8$Bonferroni95_lower > 0) == 17L,
+          nrow(s8) == 27L, all(s8$delta_RMSE_pp > 0),
+          all(vapply(datasets, function(ds) sum(s8$dataset == ds & s8$Bonferroni95_lower > 0),
+                     integer(1L)) == c(6L, 9L, 5L)),
           sum(s9$Bonferroni95_lower > 0 & s9$n_train == 144L) == 5L,
           all(s9$Bonferroni95_lower[s9$n_train == 64L] > 0),
           sum(s13$graf_minus_topology_rmse_pp > 0) == 7L,

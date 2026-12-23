@@ -12,6 +12,8 @@ Rscript group_holdout/reproduce.R
 
 The script uses base R and was tested with R 4.5.1. It constructs the splits from architecture configurations, fits OLS models with the current three topology metrics, recomputes the paired intervals, and compares each table with its archived reference. The default output is `group_holdout/results/`. An optional first argument specifies a different output directory.
 
+The standalone model (`topology_three`) and every regression with topology use the same four terms from three metrics. We subtract the training mean of log10 average degree to obtain x, then include x, x², normalized degree entropy, and degree assortativity. Each combined model is refitted jointly with these terms. The matched random forest in Table S13 uses log10 average degree, normalized degree entropy, and degree assortativity without a separate squared term.
+
 The default R run uses the recorded random-forest predictions. To refit both the adapted GRAF forests and the matched forests with topology features, use Python 3.12:
 
 ```sh
@@ -42,4 +44,4 @@ Centering parameters and OLS coefficients are estimated separately from the trai
 | `S13_matched_forests.csv` | Point RMSE comparison between the two forests on the three per-layer splits. |
 | `S14_all_layers_regression.csv` | Point metrics for the parameter-count and MAC regressions with and without topology on the 64/152 split. |
 
-The paired bootstrap uses 100,000 architecture resamples for each split. Predictions are fixed while the same test architectures are resampled for both models. The adjusted percentile intervals use Bonferroni tail probabilities within the specified family.
+The paired bootstrap uses 100,000 architecture resamples for each split. Predictions are fixed while the same test architectures are resampled for both models. The adjusted percentile intervals use Bonferroni tail probabilities within the specified family. In Table S8, we subtract the RMSE with topology from the baseline RMSE before rounding. All 27 differences are positive. The adjusted intervals exclude zero in 20 comparisons, including six on CIFAR-10, nine on CIFAR-100, and five on SVHN. For the aggregated model on SVHN with Conv3 held out, the reduction is only 0.00048 percentage points.

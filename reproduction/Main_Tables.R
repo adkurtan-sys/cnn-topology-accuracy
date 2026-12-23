@@ -16,10 +16,11 @@ main_tables <- main_output$tables
 main_captions <- main_output$captions
 invisible(list2env(main_tables, envir = environment()))
 rm(main_output)
-if (interactive()) View(Table_1, title = "Table 1")
+if (interactive()) View(Table_2, title = "Table 2")
 
 # Open any table in the RStudio console. The table index includes all English titles.
 # View(main_captions)
+# View(Table_1)
 # View(Table_2)
 # View(Table_3)
 # View(Table_4)

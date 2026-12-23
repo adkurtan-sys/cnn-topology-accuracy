@@ -1,4 +1,17 @@
-Cumulative model specification,CIFAR-10,CIFAR-100,SVHN
-Centered log₁₀ of average degree,0.999,0.888,1.124
-+ Normalized degree entropy,1.003,0.812,1.125
-+ Degree assortativity,0.807,0.701,1.040
+Model terms,CIFAR-10,CIFAR-100,SVHN
+x,"1.011 ± 0.008
+0.999","0.881 ± 0.008
+0.888","1.163 ± 0.014
+1.124"
+x + x²,"0.890 ± 0.006
+0.961","0.753 ± 0.005
+0.809","0.943 ± 0.011
+0.970"
+x + x² + Hnorm,"0.897 ± 0.007
+0.960","0.675 ± 0.006
+0.745","0.948 ± 0.011
+0.970"
+x + x² + Hnorm + r,"0.731 ± 0.010
+0.726","0.594 ± 0.008
+0.606","0.899 ± 0.013
+0.853"

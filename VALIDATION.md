@@ -2,24 +2,27 @@
 
 ## Revised manuscript
 
-The [table scripts](reproduction/README.md) were run on Windows with R 4.3.1
-and again from a clean extracted package with R 4.5.1. The supplementary runs
-used Python 3.12, NumPy 2.3.5 and Node.js 24.19.0.
+The [table scripts](reproduction/README.md) were tested on Windows with R 4.3.1
+and R 4.5.1. The supplementary analyses used Python 3.12 with NumPy 2.3.5
+and Node.js 24.19.0.
 
-- The 5 main and 18 supplementary tables matched the English documents.
-  This check covered captions, headers and 993 body cells, including row labels
-  and both continued parts. Multi-level headers were flattened and line endings
-  normalized for the comparison.
-- All 27 Spearman entries in Table 5 matched the corresponding values in Table S11.
-  The reference ranks use integer counts of correct predictions across five runs
-  to preserve ties.
-- The full regression checks covered 3,474 numerical values and 300 outer-fold
-  selections. The two R versions produced the same formatted tables.
-- The optional NASGraph computation checked 648 initialized graphs. GRAF smoke
-  runs checked 12 standard fits and 15 ranking fits. The four-group refit
-  verified predictions for all 1,104 architecture, split and dataset combinations.
-- The table runs used the supplied CNN training measurements, scores and forest
-  predictions. The checks did not retrain CNNs or repeat every random-forest fit.
+- All five main and 18 supplementary tables matched the English manuscript
+  and supplement. The comparison covered 25 table parts, including the
+  continuations of Tables S3 and S7, 128 header cells and 1,057 body cells.
+  Multi-level headings were flattened and layout whitespace normalized.
+- The main script checked 495 unrounded regression statistics. The full
+  regression run checked 3,990 numerical values, 300 outer-fold selections
+  and 72 tests of topological coefficients. Both versions of R produced
+  the same displayed table values.
+- Table 5 and Table S11 agree on all 27 Spearman correlations. Ranks
+  preserve ties using the total correct classifications over the five runs.
+- The regressions include centered log degree and its square wherever
+  topology is used. With 30 training architectures, adding topology
+  reduced mean RMSE in 12 of 15 comparisons. It reduced RMSE in all 27
+  layer-specific four-group comparisons. In 20 cases the Bonferroni-adjusted
+  interval lay above zero.
+- The runs used recorded training measurements, proxy scores and forest
+  predictions. They did not retrain the CNNs or repeat the full forest fits.
 
 ## Earlier package checked on 25 October 2026
 

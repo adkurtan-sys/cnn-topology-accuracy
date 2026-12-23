@@ -1,13 +1,16 @@
-Dataset,Predictor,Estimate (β),Standard error,95% CI
-CIFAR-10,Intercept,72.008,2.182,[67.700 to 76.317]
-,Centered log₁₀ of average degree,9.191,0.323,[8.552 to 9.829]
-,Normalized degree entropy,4.572,2.911,[−1.178 to 10.322]
-,Degree assortativity,−1.814,0.224,[−2.256 to −1.372]
-CIFAR-100,Intercept,54.655,1.819,[51.063 to 58.248]
-,Centered log₁₀ of average degree,6.864,0.270,[6.332 to 7.396]
-,Normalized degree entropy,−12.123,2.427,[−16.917 to −7.329]
-,Degree assortativity,−1.138,0.187,[−1.506 to −0.769]
-SVHN,Intercept,88.363,2.829,[82.776 to 93.950]
-,Centered log₁₀ of average degree,9.140,0.419,[8.312 to 9.968]
-,Normalized degree entropy,1.368,3.775,[−6.087 to 8.824]
-,Degree assortativity,−1.158,0.290,[−1.731 to −0.585]
+Dataset,Predictor,Estimate (β),Standard error,95% CI,p,Holm p
+CIFAR-10,Intercept,70.900,1.854,[67.239 to 74.562],<0.001,—
+,Centered log₁₀ of average degree,9.155,0.274,[8.614 to 9.696],<0.001,<0.001
+,Squared centered log₁₀ of average degree,−7.886,0.993,[−9.848 to −5.925],<0.001,<0.001
+,Normalized degree entropy,6.596,2.480,[1.698 to 11.494],0.009,0.199
+,Degree assortativity,−1.744,0.190,[−2.119 to −1.369],<0.001,<0.001
+CIFAR-100,Intercept,53.681,1.510,[50.698 to 56.665],<0.001,—
+,Centered log₁₀ of average degree,6.832,0.223,[6.391 to 7.273],<0.001,<0.001
+,Squared centered log₁₀ of average degree,−6.933,0.809,[−8.531 to −5.335],<0.001,<0.001
+,Normalized degree entropy,−10.344,2.021,[−14.335 to −6.353],<0.001,<0.001
+,Degree assortativity,−1.076,0.155,[−1.382 to −0.771],<0.001,<0.001
+SVHN,Intercept,86.745,2.271,[82.260 to 91.230],<0.001,—
+,Centered log₁₀ of average degree,9.087,0.336,[8.424 to 9.750],<0.001,<0.001
+,Squared centered log₁₀ of average degree,−11.516,1.216,[−13.919 to −9.113],<0.001,<0.001
+,Normalized degree entropy,4.323,3.037,[−1.676 to 10.323],0.157,1.000
+,Degree assortativity,−1.056,0.233,[−1.515 to −0.597],<0.001,<0.001

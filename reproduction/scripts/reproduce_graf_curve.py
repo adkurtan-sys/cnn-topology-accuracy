@@ -1,4 +1,9 @@
-"""Reproduce the GRAF versus topological regression RMSEs in Table S10."""
+"""Reproduce Table S10 from matched holdout predictions.
+
+The standalone OLS predictions include the square of log10 average degree
+centered on the training sample. Each fit uses three graph metrics. The
+adapted GRAF forest predictions use the original operation-level features.
+"""
 from argparse import ArgumentParser
 from collections import defaultdict
 from csv import DictReader, DictWriter

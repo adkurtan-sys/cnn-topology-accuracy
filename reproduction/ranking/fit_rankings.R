@@ -25,9 +25,12 @@ stopifnot(nrow(graf) == 3L * 54L * repetitions * length(seeds),
 features$observed_hits <- observed_hits(features, measured, seeds)
 
 design <- function(features, degree_center) {
-  topological <- cbind(log10(features$avg_degree) - degree_center,
-                       features$normalized_degree_entropy,
-                       features$assortativity_coefficient)
+  # Both topology regressions use the same four terms and training-set center.
+  x <- log10(features$avg_degree) - degree_center
+  topological <- cbind(log_degree = x,
+                       entropy = features$normalized_degree_entropy,
+                       assortativity = features$assortativity_coefficient,
+                       log_degree_squared = x^2)
   categorical <- matrix(1, nrow(features), 1L)
   for (layer in 1:3) {
     kernel <- features[[paste0("kernel", layer)]]
@@ -35,7 +38,8 @@ design <- function(features, degree_center) {
     categorical <- cbind(categorical, as.numeric(kernel == 5L),
                          as.numeric(groups == 2L), as.numeric(groups == 4L))
   }
-  list(topology_three = cbind(1, topological), kernels_groups = categorical,
+  list(topology_three = cbind(1, topological),
+       kernels_groups = categorical,
        kernels_groups_topology = cbind(categorical, topological))
 }
 

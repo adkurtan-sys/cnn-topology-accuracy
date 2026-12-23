@@ -8,7 +8,7 @@ Table_S1,Distribution of kernel sizes and group counts across the 54 held-out ar
 Table_S2,Inputs used to compute ZCP scores.
 Table_S3,Topological coefficients in the standalone and combined models.
 Table_S3_continued,Topological coefficients in the standalone and combined models.
-Table_S4,RMSE after sequential addition of topological metrics.
+Table_S4,RMSE for alternative specifications of the topology-only model.
 Table_S5,Outer-loop RMSE over 20 repetitions of nested cross-validation.
 Table_S6,Spearman’s ρ after transferring the model coefficients from CIFAR-100.
 Table_S7,RMSE differences across training sample sizes.

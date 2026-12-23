@@ -25,6 +25,7 @@ inputs$hits <- observed_hits(inputs, runs)
 subsets <- read_input('training_selections.csv')
 sizes <- c(30L, 50L, 80L, 162L)
 repetitions <- c(100L, 100L, 100L, 1L)
+topology_terms <- c('log_degree', 'log_degree_squared', 'entropy', 'assortativity')
 architecture_models <- c('parameters', 'macs', 'kernels_groups', 'broad_architecture')
 base_models <- c(architecture_models, 'zcp4')
 augmented_models <- c(paste0(architecture_models, '_topology'), 'zcp4_topology3')
@@ -78,7 +79,10 @@ architecture_design <- function(values, train) {
        broad_architecture = cbind(interactions, log_params = log_params,
                                   log_params_squared = log_params^2, log_macs = log_macs,
                                   log_macs_squared = log_macs^2),
-       topology_three = cbind(intercept = 1, topology),
+       # The same four terms enter every topology-augmented regression.
+       topology_three = cbind(intercept = 1, log_degree = topology[, 'log_degree'],
+                               log_degree_squared = topology[, 'log_degree']^2,
+                               topology[, c('entropy','assortativity'), drop = FALSE]),
        params_linear = cbind(intercept = 1, params = values$params / 1e5),
        params_log_quadratic = cbind(intercept = 1, log_params = log_params,
                                     log_params_squared = log_params^2),
@@ -100,7 +104,7 @@ full_design <- function(values, train) {
   stopifnot(all(is.finite(scales)), all(scales > 0))
   features <- sweep(features, 2, colMeans(features[train, , drop = FALSE]), '-')
   designs$zcp4 <- cbind(intercept = 1, sweep(features, 2, scales, '/'))
-  topology <- designs$topology_three[, -1, drop = FALSE]
+  topology <- designs$topology_three[, topology_terms, drop = FALSE]
   for (i in seq_along(base_models)) {
     designs[[augmented_models[i]]] <- cbind(designs[[base_models[i]]], topology)
   }
@@ -255,6 +259,27 @@ colnames(held)[3:6] <- paste0('holdout_', ss)
 write_output(cv, 'repeated_cv_repetitions')
 write_output(merge(cv_summary, held, by = c('dataset','model')), 'repeated_cv_current')
 
+# Table S4 adds one term at a time to the intercept on the same folds.
+stages <- list(degree_only = 1:2, degree_quadratic = 1:3,
+               degree_quadratic_entropy = 1:4, topology_three = 1:5)
+ablation_cv <- function(values) {
+  x <- subset(values, split == 'development')
+  y <- x$accuracy_pct
+  vapply(1:20, function(rep_id) {
+    block <- folds[folds$repetition == rep_id, ]
+    fold <- block$fold[match(x$architecture_id, block$architecture_id)]
+    predicted <- matrix(NA_real_, length(y), length(stages))
+    for (k in 1:5) {
+      keep <- fold != k
+      topology <- architecture_design(x, keep)$topology_three
+      predicted[!keep, ] <- vapply(stages, function(cols) {
+        strict_predict(topology[, cols, drop = FALSE], y, keep, !keep)
+      }, numeric(sum(!keep)))
+    }
+    setNames(sqrt(colMeans((predicted - y)^2)), names(stages))
+  }, setNames(numeric(length(stages)), names(stages)))
+}
+
 # Full development-fit coefficients and the current-model checks in S3 through S6.
 coef_rows <- ablation_rows <- influence_rows <- transfer_rows <- list()
 transfer_models <- c('topology_three','kernels_groups','kernels_groups_topology')
@@ -280,10 +305,12 @@ for (ds in datasets) {
       n = nobs(model), df_residual = model$df.residual, row.names = NULL)
   }
   topology <- designs$topology_three
-  stages <- c('degree_only','degree_entropy','topology_three')
-  for (i in seq_along(stages)) {
-    p <- strict_predict(topology[, seq_len(i + 1L), drop = FALSE], y, train, test)
-    ablation_rows[[length(ablation_rows) + 1L]] <- data.frame(dataset = ds, model = stages[i], as.list(metrics(y[test], p, values$hits[test])))
+  validation <- ablation_cv(values)
+  for (step in names(stages)) {
+    p <- strict_predict(topology[, stages[[step]], drop = FALSE], y, train, test)
+    ablation_rows[[length(ablation_rows) + 1L]] <- data.frame(
+      dataset = ds, model = step, as.list(metrics(y[test], p, values$hits[test])),
+      cv_rmse_pp_mean = mean(validation[step, ]), cv_rmse_pp_sd = sd(validation[step, ]))
   }
   cook <- cooks.distance(fitted$topology_three)
   removed <- which.max(cook)
@@ -299,8 +326,8 @@ for (ds in datasets) {
   }
 }
 coefficients <- do.call(rbind, coef_rows)
-included <- coefficients$term %in% c('log_degree', 'entropy', 'assortativity')
-stopifnot(sum(included) == 54L)
+included <- coefficients$term %in% topology_terms
+stopifnot(sum(included) == 72L)
 coefficients$p_holm_topology_family <- NA_real_
 coefficients$p_holm_topology_family[included] <- p.adjust(coefficients$p_value[included], method = 'holm')
 write_output(coefficients, 'coefficients_162')
@@ -330,10 +357,11 @@ for (ds in datasets) {
       inner_rmse <- vapply(blocks, function(block) {
         ff <- block$inner_fold[match(inner_data$architecture_id, block$architecture_id)]
         stopifnot(!anyNA(ff), setequal(ff, 1:5))
-        pp <- matrix(NA_real_, nrow(inner_data), length(cv_candidates))
+        pp <- matrix(NA_real_, nrow(inner_data), length(cv_candidates), dimnames = list(NULL, cv_candidates))
         for (j in 1:5) {
           train <- ff != j
-          x <- architecture_design(inner_data, train)[cv_candidates]
+          x <- architecture_design(inner_data, train)
+          x <- x[cv_candidates]
           pp[!train, ] <- vapply(x, strict_predict, numeric(sum(!train)),
                                   y = y[tr], train = train, test = !train)
         }
@@ -342,7 +370,7 @@ for (ds in datasets) {
       winner <- cv_candidates[which.min(rowMeans(inner_rmse))]
       x <- architecture_design(values, tr)
       combinations <- list(x$topology_three, x[[winner]],
-                           cbind(x[[winner]], x$topology_three[, -1, drop = FALSE]))
+                           cbind(x[[winner]], x$topology_three[, topology_terms, drop = FALSE]))
       predictions[!tr, ] <- vapply(combinations, strict_predict, numeric(sum(!tr)),
                                     y = y, train = tr, test = !tr)
       nested_selection[[length(nested_selection) + 1L]] <- data.frame(

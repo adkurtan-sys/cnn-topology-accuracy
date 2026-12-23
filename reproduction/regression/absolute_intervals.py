@@ -86,6 +86,7 @@ def compute_weighted_metrics(measured, predicted, weights, hits):
 
 
 def bootstrap(source):
+    # The standalone fit has three metrics, with a fourth term for squared centered log degree.
     rows = [row for row in read_csv(source) if row['model'] == 'topology_three']
     assert len(rows) == 3*54
     targets = holdout_targets()
@@ -93,7 +94,7 @@ def bootstrap(source):
         raise ValueError('Holdout IDs do not match the CNN runs')
     rng = np.random.default_rng(SEED)
     result = []
-    expected = {'cifar10': (0.807, 0.848), 'cifar100': (0.701, 0.785), 'svhn': (1.040, 0.783)}
+    expected = {'cifar10': (0.726, 0.877), 'cifar100': (0.606, 0.839), 'svhn': (0.853, 0.854)}
     for dataset in DATASETS:
         subset = sorted((r for r in rows if r['dataset'] == dataset), key=lambda r: r['architecture_id'])
         assert len(subset) == 54

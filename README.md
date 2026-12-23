@@ -17,7 +17,7 @@ Markus Schatten.
 
 1. Extract the ZIP or clone the repository. Open [CNN_Tables.Rproj](reproduction/CNN_Tables.Rproj) in RStudio.
 2. Open either script above and click **Source**. For the supplementary analysis, first follow the [software setup](reproduction/README.md#supplementary-analysis-setup).
-3. Open a table in the Environment pane or run `View(Table_5)` or `View(Table_S11)` after the corresponding script finishes.
+3. The main script opens [Table 2](reproduction/reference/Table_2.csv) automatically. Use `View(Table_2)` to reopen it or select any of the five tables in the Environment pane. The supplementary script opens Table S1.
 
 Each script checks the displayed values and labels against the English reference
 tables before writing its CSV files. For an example, compare the Spearman
@@ -35,6 +35,13 @@ Python maps each architecture from the input through Conv3 to a neuron-level
 graph and computes average degree, normalized degree entropy and degree
 assortativity. The R analyses read these [features](reproduction/data/architecture_features.csv)
 and the [3,240 recorded test accuracies](reproduction/data/cnn_test_accuracy_by_seed.csv).
+In every regression with topology, the three graph metrics enter as four
+terms. The model includes the centered base-10 logarithm of average degree,
+its square, normalized degree entropy and degree assortativity. See the
+[regression guide](reproduction/regression/README.md#topological-model-terms)
+for centering, cross-validation and the exploratory status of the revised
+regressions on the original holdout set.
+
 The table scripts also use stored proxy scores and random-forest predictions.
 They run without image downloads, GPU access or CNN retraining.
 

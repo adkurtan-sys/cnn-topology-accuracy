@@ -1,7 +1,7 @@
 Model or Indicator,CIFAR-10,CIFAR-100,SVHN
-Topology only,0.919,0.866,0.893
+Topology only,0.917,0.881,0.897
 Kernels and Groups,0.916,0.851,0.926
-Kernels and Groups + Topology,0.884,0.798,0.893
+Kernels and Groups + Topology,0.886,0.820,0.896
 NASWOT,−0.194,−0.151,−0.097
 SNIP,0.878,0.828,0.767
 GraSP,−0.851,−0.798,−0.783

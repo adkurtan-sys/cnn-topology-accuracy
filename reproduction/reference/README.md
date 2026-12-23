@@ -22,7 +22,7 @@ CSV files. RMSE and MAE are expressed in percentage points.
 | [Table S1](Table_S1.csv) | Distribution of kernel sizes and group counts across the 54 held-out architectures. |
 | [Table S2](Table_S2.csv) | Inputs used to compute ZCP scores. |
 | [Table S3](Table_S3.csv) · [continued](Table_S3_continued.csv) | Topological coefficients in the standalone and combined models. |
-| [Table S4](Table_S4.csv) | RMSE after sequential addition of topological metrics. |
+| [Table S4](Table_S4.csv) | RMSE for alternative specifications of the topology-only model. |
 | [Table S5](Table_S5.csv) | Outer-loop RMSE over 20 repetitions of nested cross-validation. |
 | [Table S6](Table_S6.csv) | Spearman’s ρ after transferring the model coefficients from CIFAR-100. |
 | [Table S7](Table_S7.csv) · [continued](Table_S7_continued.csv) | RMSE differences across training sample sizes. |
